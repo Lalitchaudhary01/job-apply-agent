@@ -1,0 +1,89 @@
+{
+  "name": "Job Fetch Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      jobs: [\n        {\n          source: 'Wellfound',\n          sourceJobId: 'wf-demo-001',\n          title: 'Frontend Developer Intern',\n          company: 'Remote Startup',\n          location: 'Remote',\n          locationType: 'remote',\n          experienceLevel: 'intern',\n          employmentType: 'internship',\n          applyUrl: 'https://example.com/wellfound/frontend-intern',\n          description: 'React, Next.js, TypeScript, Tailwind CSS, and API integration role for an early-career engineer.',\n          skills: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS']\n        },\n        {\n          source: 'Internshala',\n          sourceJobId: 'is-demo-002',\n          title: 'MERN Stack Developer Fresher',\n          company: 'India Tech Labs',\n          location: 'Bengaluru, India',\n          locationType: 'hybrid',\n          experienceLevel: 'fresher',\n          employmentType: 'full-time',\n          applyUrl: 'https://example.com/internshala/mern-fresher',\n          description: 'Build Node.js APIs and React dashboards. MongoDB, Express, Redux, and deployment exposure preferred.',\n          skills: ['MongoDB', 'Express.js', 'React', 'Node.js', 'Redux']\n        },\n        {\n          source: 'Naukri',\n          sourceJobId: 'nk-demo-003',\n          title: 'Backend Developer Entry Level',\n          company: 'Cloud Systems India',\n          location: 'Pune, India',\n          locationType: 'onsite',\n          experienceLevel: 'entry',\n          employmentType: 'full-time',\n          applyUrl: 'https://example.com/naukri/backend-entry',\n          description: 'Node.js, Express, Prisma, SQL, and Docker-based backend services with API-first architecture.',\n          skills: ['Node.js', 'Express.js', 'Prisma', 'SQL', 'Docker']\n        }\n      ]\n    }\n  }\n];"
+      },
+      "id": "seed-jobs",
+      "name": "Build Job Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:4000/jobs/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json}}"
+      },
+      "id": "ingest-jobs",
+      "name": "Send To API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Cron": {
+      "main": [
+        [
+          {
+            "node": "Build Job Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Job Payload": {
+      "main": [
+        [
+          {
+            "node": "Send To API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "job-fetch-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "job-fetch-workflow",
+  "tags": []
+}

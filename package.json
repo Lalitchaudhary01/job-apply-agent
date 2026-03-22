@@ -1,0 +1,17 @@
+{
+  "name": "jobagent",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @jobagent/web",
+    "dev:api": "npm run dev --workspace @jobagent/api",
+    "dev:n8n": "npx n8n start",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

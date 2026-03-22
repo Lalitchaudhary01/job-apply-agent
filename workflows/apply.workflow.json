@@ -1,0 +1,172 @@
+{
+  "name": "Apply Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "apply-trigger",
+        "httpMethod": "POST"
+      },
+      "id": "apply-webhook",
+      "name": "Apply Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        260
+      ],
+      "webhookId": "apply-trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.approve}}",
+              "operation": "true"
+            }
+          ]
+        }
+      },
+      "id": "approval-check",
+      "name": "Manual Approval?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        470,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "command": "node scripts/playwright-apply.ts '{{$json.payload}}'"
+      },
+      "id": "playwright-command",
+      "name": "Run Playwright Hook",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        740,
+        170
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:4000/applications/result",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.applicationId, success: true, notes: 'Queued to Playwright apply hook' } }}"
+      },
+      "id": "mark-applied",
+      "name": "Mark Success",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1030,
+        170
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:4000/applications/result",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.applicationId, success: false, notes: 'Waiting for manual approval or manual apply flow' } }}"
+      },
+      "id": "mark-manual",
+      "name": "Mark Manual",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { accepted: true } }}"
+      },
+      "id": "apply-response",
+      "name": "Return Apply Status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Apply Trigger": {
+      "main": [
+        [
+          {
+            "node": "Manual Approval?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Approval?": {
+      "main": [
+        [
+          {
+            "node": "Run Playwright Hook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Playwright Hook": {
+      "main": [
+        [
+          {
+            "node": "Mark Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Success": {
+      "main": [
+        [
+          {
+            "node": "Return Apply Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Manual": {
+      "main": [
+        [
+          {
+            "node": "Return Apply Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "apply-v1",
+  "id": "apply-workflow",
+  "tags": []
+}

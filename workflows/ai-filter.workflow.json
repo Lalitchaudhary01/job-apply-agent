@@ -1,0 +1,103 @@
+{
+  "name": "AI Filter Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "job-filter-trigger",
+        "httpMethod": "POST"
+      },
+      "id": "filter-webhook",
+      "name": "Filter Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        260,
+        240
+      ],
+      "webhookId": "job-filter-trigger"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:4000/jobs"
+      },
+      "id": "get-jobs",
+      "name": "Load Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $json;\nconst shortlisted = jobs.filter((job) => job.score >= 70 && ['apply', 'review'].includes(job.recommendation));\nreturn shortlisted.map((job) => ({ json: job }));"
+      },
+      "id": "shortlist",
+      "name": "Shortlist AI Matches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { count: $items().length, status: 'filtered' } }}"
+      },
+      "id": "filter-response",
+      "name": "Return Summary",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Filter Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Jobs": {
+      "main": [
+        [
+          {
+            "node": "Shortlist AI Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shortlist AI Matches": {
+      "main": [
+        [
+          {
+            "node": "Return Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ai-filter-v1",
+  "id": "ai-filter-workflow",
+  "tags": []
+}
